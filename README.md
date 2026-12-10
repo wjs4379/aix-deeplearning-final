@@ -3,7 +3,7 @@
 한양대학교 AI+X 딥러닝 2026 가을 최종 프로젝트(Option A)다. AI 코딩 에이전트가 올린 PR이 머지될지 예측하면서, 코드를 얼마나 깊이 읽느냐(R0~R3)에 따라 성능과 처리 시간이 어떻게 달라지는지 비교했다.
 
 - **블로그:** [aix-dl-team.github.io/aix-deeplearning-final](https://aix-dl-team.github.io/aix-deeplearning-final/) (이 저장소의 `index.md`)
-- **발표 영상:** [https://youtu.be/tNz7cEBmwsI](https://youtu.be/tNz7cEBmwsI) (8분 26초)
+- **발표 영상:** [https://youtu.be/RdlDws-dOW4](https://youtu.be/RdlDws-dOW4) (9분 28초)
 - **데이터:** [AIDev-7.6M](https://huggingface.co/datasets/hao-li/AIDev-7.6M) 중 별 100개 넘는 저장소의 PR 361,296개(AIDev-pop, CC BY 4.0)
 
 ## 결과 한눈에 보기

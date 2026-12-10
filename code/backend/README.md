@@ -2,7 +2,7 @@
 
 Spring Boot가 PR 요청을 검증하고, Python 모델 API로 피처를 준비한 뒤 Redis에서 같은 모델·피처의 예측값을 조회한다. 캐시가 없으면 R1 추론을 실행한다. 모든 성공 요청의 원문·17개 피처·결과·버전·시간은 Spring이 H2 DB에 저장한다.
 
-최종 결과는 [검증 요약](docs/verification-summary.json), 팀 전달과 짧은 데모는 [HANDOFF](docs/HANDOFF.md)에 있다. 트래픽 제한·재시도·종료와 복구는 [장애 대응 가이드](docs/TRAFFIC_RESILIENCE.md)를 참고한다.
+최종 결과는 [검증 요약](docs/verification-summary.json), 팀 전달과 짧은 데모는 [HANDOFF](docs/HANDOFF.md)에 있다. 트래픽 제한·재시도·종료와 복구는 [장애 대응 가이드](docs/TRAFFIC_RESILIENCE.md)를 참고한다. 초당 50~1,200건을 보낸 로컬 k6 시험의 성공률과 과부하 후 회복 결과는 [부하 시험 보고서](docs/K6_LOAD_TESTS.md)에 있다.
 
 ## 먼저 실행하기
 

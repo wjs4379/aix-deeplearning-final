@@ -1,0 +1,2092 @@
+{
+  "measured_date": "2026-12-10",
+  "source_commit": "fb615cd1a10bb127853aa5572c17da612f1e40bb",
+  "normal_criteria": {
+    "valid_200_ratio_min": 0.99,
+    "http_200_wall_p95_ms_max": 500,
+    "dropped_iterations_max": 0,
+    "unexpected_errors_max": 0,
+    "incomplete_attempts_max": 0,
+    "invalid_200_max": 0,
+    "contract_errors_max": 0
+  },
+  "metrics_basis": {
+    "scope": "same-host loopback observations; fixed exploratory criteria, not business SLA or maximum production capacity",
+    "rates": "k6 Counter count/rate from each native summary; configured target RPS is distinct from observed attempted rate and valid-response goodput",
+    "client_wall": "prediction_wall_200_ms measures POST start through response completion, including client connection wait; all HTTP 200s, with invalid-200 count reported separately",
+    "percentiles": "per-phase p95/p99 only; phase percentiles are not averaged or pooled",
+    "completion": "native interrupted iteration counts are unknown unless explicitly supplied; paired prediction_started minus prediction_requests counters separately establish incomplete HTTP attempts when available; scheduled counts are never used to invent completion",
+    "dropped": "missing dropped_iterations in a complete native summary is recorded as inferred zero with reported=false",
+    "integrity": "runner PASS, DB reconciliation and phase normal-band criteria are separate conclusions; absent started/completed evidence makes the full phase criterion UNKNOWN",
+    "recovery_timing": "interphase gap uses next started_at minus previous finished_at (offset-aware timestamps only); same-instance evidence compares recorded Java/model PIDs, without assuming unknown IDs match"
+  },
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "python": "3.12.14",
+    "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, darwin/arm64)",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+    "hardware": [
+      "17179869184",
+      "10",
+      "Mac17,4"
+    ],
+    "git_head": "fb615cd1a10bb127853aa5572c17da612f1e40bb",
+    "shared_load_generator_host": true,
+    "source_verified_at": "2026-12-04T09:53:27.024781+09:00",
+    "packages": {
+      "xgboost": "3.2.0",
+      "pandas": "2.3.3",
+      "numpy": "2.3.5",
+      "fastapi": "0.165.0",
+      "uvicorn": "0.54.0",
+      "httpx": "0.28.1"
+    }
+  },
+  "configuration": {
+    "label": "confirm-1",
+    "rates": [
+      50,
+      200,
+      400,
+      1200,
+      50
+    ],
+    "duration": 30,
+    "cache": "disabled",
+    "repos": 128,
+    "max_vus": 64,
+    "preallocated_vus": 32,
+    "warmup": 100
+  },
+  "sha256": {
+    "application.jar": "9506ea5829512f17fe7ca2d997632b68866ff4a5bd6abc055b2ff93ed6e817cc",
+    "k6": "4ba3769157ac5ef1fdb303fd9e11010458eb742da53d5a4d3d70e0ee709306ee",
+    "predict.js": "3be8171173f127c4e4368481d4cb09740dcde4ef8def9cce5775b4c0bcab1be5",
+    "run_k6_load.py": "e8a71620ec8f45520bfaf71425a0b9bce80034781f40ab6b261cf4ebc01f7f3d",
+    "model_r1.json": "ae01eacedc48d0f6721ed3598aee3e010dc904166de17dd38d814069e2f024ec"
+  },
+  "runs": [
+    {
+      "run_id": "20261210-152330-confirm-1-c4f8b1",
+      "report_path": "code/backend/artifacts/k6/20261210-152330-confirm-1-c4f8b1/report.json",
+      "report_sha256": "59f604d923fdd9c64002afa0c26078b25dd693a733da8172c56e6f172b69623a",
+      "started_at": "2026-12-10T15:23:30.022902+09:00",
+      "finished_at": "2026-12-10T15:26:07.011450+09:00",
+      "configuration": {
+        "label": "confirm-1",
+        "rates": [
+          50,
+          200,
+          400,
+          1200,
+          50
+        ],
+        "duration": 30,
+        "cache": "disabled",
+        "repos": 128,
+        "max_vus": 64,
+        "preallocated_vus": 32,
+        "warmup": 100
+      },
+      "totals": {
+        "attempts": 56999,
+        "valid_200": 32019,
+        "valid_200_ratio": 0.5617466973104791
+      },
+      "warmup_successes": 100,
+      "database_counts": {
+        "prediction_log": 32119,
+        "idempotency_results": 32119,
+        "observed_prs": 32119
+      },
+      "model_access_counts": {
+        "/internal/prepare": 32119,
+        "/internal/infer": 32119
+      },
+      "committed_without_confirmed_200": 0,
+      "default_stack_state_unchanged": true,
+      "phases": [
+        {
+          "name": "00-50rps",
+          "target_rps": 50,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:23:33.159535+09:00",
+          "finished_at": "2026-12-10T15:24:03.228495+09:00",
+          "started_attempts": {
+            "count": 1501,
+            "rate_per_second": 50.02376712160078
+          },
+          "attempts": {
+            "count": 1501,
+            "rate_per_second": 50.02376712160078
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 1501,
+            "rate_per_second": 50.02376712160078
+          },
+          "goodput_rps": 50.02376712160078,
+          "valid_200_ratio": 1.0,
+          "statuses": {
+            "200": {
+              "count": 1501,
+              "rate_per_second": 50.02376712160078
+            },
+            "429": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 5.618254497001999,
+            "med": 5,
+            "p(95)": 7,
+            "p(99)": 10,
+            "max": 27
+          },
+          "http_429_client_wall_ms": {
+            "avg": null,
+            "med": null,
+            "p(95)": null,
+            "p(99)": null,
+            "max": null
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 1501,
+              "rate_per_second": 50.02376712160078
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "PASS",
+            "checks": {
+              "valid_200_ratio": true,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 40235,
+          "same_model_pid": 40227,
+          "same_recorded_java_and_model_as_previous_phase": null,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "01-200rps",
+          "target_rps": 200,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:24:03.239531+09:00",
+          "finished_at": "2026-12-10T15:24:33.313739+09:00",
+          "started_attempts": {
+            "count": 6001,
+            "rate_per_second": 200.00901223744526
+          },
+          "attempts": {
+            "count": 6001,
+            "rate_per_second": 200.00901223744526
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 5993,
+            "rate_per_second": 199.74237799350266
+          },
+          "goodput_rps": 199.74237799350266,
+          "valid_200_ratio": 0.9986668888518581,
+          "statuses": {
+            "200": {
+              "count": 5993,
+              "rate_per_second": 199.74237799350266
+            },
+            "429": {
+              "count": 8,
+              "rate_per_second": 0.26663424394260327
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 3.70699149007175,
+            "med": 3,
+            "p(95)": 4,
+            "p(99)": 8,
+            "max": 64
+          },
+          "http_429_client_wall_ms": {
+            "avg": 3.625,
+            "med": 1,
+            "p(95)": 11.95,
+            "p(99)": 12.79,
+            "max": 13
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 5993,
+              "rate_per_second": 199.74237799350266
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "PASS",
+            "checks": {
+              "valid_200_ratio": true,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 40235,
+          "same_model_pid": 40227,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "02-400rps",
+          "target_rps": 400,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:24:33.318233+09:00",
+          "finished_at": "2026-12-10T15:25:03.399075+09:00",
+          "started_attempts": {
+            "count": 12001,
+            "rate_per_second": 399.93109761374666
+          },
+          "attempts": {
+            "count": 12001,
+            "rate_per_second": 399.93109761374666
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 11704,
+            "rate_per_second": 390.03362773696284
+          },
+          "goodput_rps": 390.03362773696284,
+          "valid_200_ratio": 0.9752520623281393,
+          "statuses": {
+            "200": {
+              "count": 11704,
+              "rate_per_second": 390.03362773696284
+            },
+            "429": {
+              "count": 297,
+              "rate_per_second": 9.897469876783832
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 12.066729323308271,
+            "med": 12,
+            "p(95)": 19,
+            "p(99)": 30,
+            "max": 198
+          },
+          "http_429_client_wall_ms": {
+            "avg": 0.26936026936026936,
+            "med": 0,
+            "p(95)": 1,
+            "p(99)": 4,
+            "max": 6
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 11704,
+              "rate_per_second": 390.03362773696284
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "FAIL",
+            "checks": {
+              "valid_200_ratio": false,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 40235,
+          "same_model_pid": 40227,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "03-1200rps",
+          "target_rps": 1200,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:25:03.403984+09:00",
+          "finished_at": "2026-12-10T15:25:33.498650+09:00",
+          "started_attempts": {
+            "count": 35995,
+            "rate_per_second": 1199.256131357311
+          },
+          "attempts": {
+            "count": 35995,
+            "rate_per_second": 1199.256131357311
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 11320,
+            "rate_per_second": 377.15181016709994
+          },
+          "goodput_rps": 377.15181016709994,
+          "valid_200_ratio": 0.31448812335046533,
+          "statuses": {
+            "200": {
+              "count": 11320,
+              "rate_per_second": 377.15181016709994
+            },
+            "429": {
+              "count": 24675,
+              "rate_per_second": 822.1043211902112
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 20.113074204946997,
+            "med": 19,
+            "p(95)": 25,
+            "p(99)": 36,
+            "max": 282
+          },
+          "http_429_client_wall_ms": {
+            "avg": 0.19687943262411348,
+            "med": 0,
+            "p(95)": 1,
+            "p(99)": 1,
+            "max": 30
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 11320,
+              "rate_per_second": 377.15181016709994
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 5,
+            "rate_per_second": 0.16658648858970845,
+            "reported": true,
+            "basis": "k6 dropped_iterations counter"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "FAIL",
+            "checks": {
+              "valid_200_ratio": false,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": false,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 40235,
+          "same_model_pid": 40227,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "04-50rps",
+          "target_rps": 50,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:25:33.503565+09:00",
+          "finished_at": "2026-12-10T15:26:03.573498+09:00",
+          "started_attempts": {
+            "count": 1501,
+            "rate_per_second": 50.02388382167942
+          },
+          "attempts": {
+            "count": 1501,
+            "rate_per_second": 50.02388382167942
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 1501,
+            "rate_per_second": 50.02388382167942
+          },
+          "goodput_rps": 50.02388382167942,
+          "valid_200_ratio": 1.0,
+          "statuses": {
+            "200": {
+              "count": 1501,
+              "rate_per_second": 50.02388382167942
+            },
+            "429": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 5.868754163890739,
+            "med": 6,
+            "p(95)": 7,
+            "p(99)": 11,
+            "max": 40
+          },
+          "http_429_client_wall_ms": {
+            "avg": null,
+            "med": null,
+            "p(95)": null,
+            "p(99)": null,
+            "max": null
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 1501,
+              "rate_per_second": 50.02388382167942
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "PASS",
+            "checks": {
+              "valid_200_ratio": true,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 40235,
+          "same_model_pid": 40227,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        }
+      ]
+    },
+    {
+      "run_id": "20261210-152622-confirm-2-c611e9",
+      "report_path": "code/backend/artifacts/k6/20261210-152622-confirm-2-c611e9/report.json",
+      "report_sha256": "1c4813c578358349ec222f52ac5498e4749b577fe39546fdda3cd329dcff9934",
+      "started_at": "2026-12-10T15:26:22.899031+09:00",
+      "finished_at": "2026-12-10T15:28:59.734730+09:00",
+      "configuration": {
+        "label": "confirm-2",
+        "rates": [
+          50,
+          200,
+          400,
+          1200,
+          50
+        ],
+        "duration": 30,
+        "cache": "disabled",
+        "repos": 128,
+        "max_vus": 64,
+        "preallocated_vus": 32,
+        "warmup": 100
+      },
+      "totals": {
+        "attempts": 56995,
+        "valid_200": 31738,
+        "valid_200_ratio": 0.5568558645495219
+      },
+      "warmup_successes": 100,
+      "database_counts": {
+        "prediction_log": 31838,
+        "idempotency_results": 31838,
+        "observed_prs": 31838
+      },
+      "model_access_counts": {
+        "/internal/prepare": 31838,
+        "/internal/infer": 31838
+      },
+      "committed_without_confirmed_200": 0,
+      "default_stack_state_unchanged": true,
+      "phases": [
+        {
+          "name": "00-50rps",
+          "target_rps": 50,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:26:26.067127+09:00",
+          "finished_at": "2026-12-10T15:26:56.119896+09:00",
+          "started_attempts": {
+            "count": 1501,
+            "rate_per_second": 50.02408388022388
+          },
+          "attempts": {
+            "count": 1501,
+            "rate_per_second": 50.02408388022388
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 1501,
+            "rate_per_second": 50.02408388022388
+          },
+          "goodput_rps": 50.02408388022388,
+          "valid_200_ratio": 1.0,
+          "statuses": {
+            "200": {
+              "count": 1501,
+              "rate_per_second": 50.02408388022388
+            },
+            "429": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 5.662225183211192,
+            "med": 5,
+            "p(95)": 7,
+            "p(99)": 9,
+            "max": 73
+          },
+          "http_429_client_wall_ms": {
+            "avg": null,
+            "med": null,
+            "p(95)": null,
+            "p(99)": null,
+            "max": null
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 1501,
+              "rate_per_second": 50.02408388022388
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "PASS",
+            "checks": {
+              "valid_200_ratio": true,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41000,
+          "same_model_pid": 40987,
+          "same_recorded_java_and_model_as_previous_phase": null,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "01-200rps",
+          "target_rps": 200,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:26:56.130662+09:00",
+          "finished_at": "2026-12-10T15:27:26.176516+09:00",
+          "started_attempts": {
+            "count": 6001,
+            "rate_per_second": 200.01223204285282
+          },
+          "attempts": {
+            "count": 6001,
+            "rate_per_second": 200.01223204285282
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 6001,
+            "rate_per_second": 200.01223204285282
+          },
+          "goodput_rps": 200.01223204285282,
+          "valid_200_ratio": 1.0,
+          "statuses": {
+            "200": {
+              "count": 6001,
+              "rate_per_second": 200.01223204285282
+            },
+            "429": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 3.4210964839193467,
+            "med": 3,
+            "p(95)": 4,
+            "p(99)": 6,
+            "max": 42
+          },
+          "http_429_client_wall_ms": {
+            "avg": null,
+            "med": null,
+            "p(95)": null,
+            "p(99)": null,
+            "max": null
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 6001,
+              "rate_per_second": 200.01223204285282
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "PASS",
+            "checks": {
+              "valid_200_ratio": true,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41000,
+          "same_model_pid": 40987,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "02-400rps",
+          "target_rps": 400,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:27:26.180376+09:00",
+          "finished_at": "2026-12-10T15:27:56.248947+09:00",
+          "started_attempts": {
+            "count": 12000,
+            "rate_per_second": 399.9373298204171
+          },
+          "attempts": {
+            "count": 12000,
+            "rate_per_second": 399.9373298204171
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 11354,
+            "rate_per_second": 378.4073702317513
+          },
+          "goodput_rps": 378.4073702317513,
+          "valid_200_ratio": 0.9461666666666667,
+          "statuses": {
+            "200": {
+              "count": 11354,
+              "rate_per_second": 378.4073702317513
+            },
+            "429": {
+              "count": 646,
+              "rate_per_second": 21.52995958866579
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 12.935353179496213,
+            "med": 12,
+            "p(95)": 22,
+            "p(99)": 36,
+            "max": 131
+          },
+          "http_429_client_wall_ms": {
+            "avg": 0.8900928792569659,
+            "med": 0,
+            "p(95)": 4,
+            "p(99)": 15.649999999999983,
+            "max": 32
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 11354,
+              "rate_per_second": 378.4073702317513
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "FAIL",
+            "checks": {
+              "valid_200_ratio": false,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41000,
+          "same_model_pid": 40987,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "03-1200rps",
+          "target_rps": 1200,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:27:56.254066+09:00",
+          "finished_at": "2026-12-10T15:28:26.341452+09:00",
+          "started_attempts": {
+            "count": 35992,
+            "rate_per_second": 1198.485470261697
+          },
+          "attempts": {
+            "count": 35992,
+            "rate_per_second": 1198.485470261697
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 11381,
+            "rate_per_second": 378.97208093599613
+          },
+          "goodput_rps": 378.97208093599613,
+          "valid_200_ratio": 0.31620915759057566,
+          "statuses": {
+            "200": {
+              "count": 11381,
+              "rate_per_second": 378.97208093599613
+            },
+            "429": {
+              "count": 24611,
+              "rate_per_second": 819.5133893257007
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 19.997979087953606,
+            "med": 19,
+            "p(95)": 24,
+            "p(99)": 36,
+            "max": 230
+          },
+          "http_429_client_wall_ms": {
+            "avg": 0.14054690991832922,
+            "med": 0,
+            "p(95)": 1,
+            "p(99)": 1,
+            "max": 27
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 11381,
+              "rate_per_second": 378.97208093599613
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 9,
+            "rate_per_second": 0.29968796489095556,
+            "reported": true,
+            "basis": "k6 dropped_iterations counter"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "FAIL",
+            "checks": {
+              "valid_200_ratio": false,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": false,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41000,
+          "same_model_pid": 40987,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "04-50rps",
+          "target_rps": 50,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:28:26.346648+09:00",
+          "finished_at": "2026-12-10T15:28:56.395745+09:00",
+          "started_attempts": {
+            "count": 1501,
+            "rate_per_second": 50.0229318983606
+          },
+          "attempts": {
+            "count": 1501,
+            "rate_per_second": 50.0229318983606
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 1501,
+            "rate_per_second": 50.0229318983606
+          },
+          "goodput_rps": 50.0229318983606,
+          "valid_200_ratio": 1.0,
+          "statuses": {
+            "200": {
+              "count": 1501,
+              "rate_per_second": 50.0229318983606
+            },
+            "429": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 5.760159893404397,
+            "med": 5,
+            "p(95)": 8,
+            "p(99)": 10,
+            "max": 39
+          },
+          "http_429_client_wall_ms": {
+            "avg": null,
+            "med": null,
+            "p(95)": null,
+            "p(99)": null,
+            "max": null
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 1501,
+              "rate_per_second": 50.0229318983606
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "PASS",
+            "checks": {
+              "valid_200_ratio": true,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41000,
+          "same_model_pid": 40987,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        }
+      ]
+    },
+    {
+      "run_id": "20261210-152859-confirm-3-7aa4ea",
+      "report_path": "code/backend/artifacts/k6/20261210-152859-confirm-3-7aa4ea/report.json",
+      "report_sha256": "bca73537f9978d831c4b4936c8e3ec2e2b7dcc80829ef0e83fb1becf4fb93b75",
+      "started_at": "2026-12-10T15:28:59.834574+09:00",
+      "finished_at": "2026-12-10T15:31:36.960687+09:00",
+      "configuration": {
+        "label": "confirm-3",
+        "rates": [
+          50,
+          200,
+          400,
+          1200,
+          50
+        ],
+        "duration": 30,
+        "cache": "disabled",
+        "repos": 128,
+        "max_vus": 64,
+        "preallocated_vus": 32,
+        "warmup": 100
+      },
+      "totals": {
+        "attempts": 57002,
+        "valid_200": 31741,
+        "valid_200_ratio": 0.5568401108733027
+      },
+      "warmup_successes": 100,
+      "database_counts": {
+        "prediction_log": 31841,
+        "idempotency_results": 31841,
+        "observed_prs": 31841
+      },
+      "model_access_counts": {
+        "/internal/prepare": 31841,
+        "/internal/infer": 31841
+      },
+      "committed_without_confirmed_200": 0,
+      "default_stack_state_unchanged": true,
+      "phases": [
+        {
+          "name": "00-50rps",
+          "target_rps": 50,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:29:03.056876+09:00",
+          "finished_at": "2026-12-10T15:29:33.116352+09:00",
+          "started_attempts": {
+            "count": 1501,
+            "rate_per_second": 50.0247790961079
+          },
+          "attempts": {
+            "count": 1501,
+            "rate_per_second": 50.0247790961079
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 1501,
+            "rate_per_second": 50.0247790961079
+          },
+          "goodput_rps": 50.0247790961079,
+          "valid_200_ratio": 1.0,
+          "statuses": {
+            "200": {
+              "count": 1501,
+              "rate_per_second": 50.0247790961079
+            },
+            "429": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 5.860759493670886,
+            "med": 6,
+            "p(95)": 7,
+            "p(99)": 13,
+            "max": 40
+          },
+          "http_429_client_wall_ms": {
+            "avg": null,
+            "med": null,
+            "p(95)": null,
+            "p(99)": null,
+            "max": null
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 1501,
+              "rate_per_second": 50.0247790961079
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "PASS",
+            "checks": {
+              "valid_200_ratio": true,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41742,
+          "same_model_pid": 41732,
+          "same_recorded_java_and_model_as_previous_phase": null,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "01-200rps",
+          "target_rps": 200,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:29:33.128802+09:00",
+          "finished_at": "2026-12-10T15:30:03.177922+09:00",
+          "started_attempts": {
+            "count": 6000,
+            "rate_per_second": 200.00205335441444
+          },
+          "attempts": {
+            "count": 6000,
+            "rate_per_second": 200.00205335441444
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 5986,
+            "rate_per_second": 199.53538189658747
+          },
+          "goodput_rps": 199.53538189658747,
+          "valid_200_ratio": 0.9976666666666667,
+          "statuses": {
+            "200": {
+              "count": 5986,
+              "rate_per_second": 199.53538189658747
+            },
+            "429": {
+              "count": 14,
+              "rate_per_second": 0.466671457826967
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 3.9919812896759104,
+            "med": 4,
+            "p(95)": 5,
+            "p(99)": 13,
+            "max": 98
+          },
+          "http_429_client_wall_ms": {
+            "avg": 3.0714285714285716,
+            "med": 1.5,
+            "p(95)": 10.099999999999996,
+            "p(99)": 13.219999999999999,
+            "max": 14
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 5986,
+              "rate_per_second": 199.53538189658747
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "PASS",
+            "checks": {
+              "valid_200_ratio": true,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41742,
+          "same_model_pid": 41732,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "02-400rps",
+          "target_rps": 400,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:30:03.181785+09:00",
+          "finished_at": "2026-12-10T15:30:33.243077+09:00",
+          "started_attempts": {
+            "count": 12000,
+            "rate_per_second": 399.8540932413762
+          },
+          "attempts": {
+            "count": 12000,
+            "rate_per_second": 399.8540932413762
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 11576,
+            "rate_per_second": 385.7259152801809
+          },
+          "goodput_rps": 385.7259152801809,
+          "valid_200_ratio": 0.9646666666666667,
+          "statuses": {
+            "200": {
+              "count": 11576,
+              "rate_per_second": 385.7259152801809
+            },
+            "429": {
+              "count": 424,
+              "rate_per_second": 14.128177961195293
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 10.860055286800277,
+            "med": 10,
+            "p(95)": 20,
+            "p(99)": 32,
+            "max": 179
+          },
+          "http_429_client_wall_ms": {
+            "avg": 0.4033018867924528,
+            "med": 0,
+            "p(95)": 1,
+            "p(99)": 8.769999999999996,
+            "max": 12
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 11576,
+              "rate_per_second": 385.7259152801809
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "FAIL",
+            "checks": {
+              "valid_200_ratio": false,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41742,
+          "same_model_pid": 41732,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "03-1200rps",
+          "target_rps": 1200,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:30:33.247848+09:00",
+          "finished_at": "2026-12-10T15:31:03.499952+09:00",
+          "started_attempts": {
+            "count": 36000,
+            "rate_per_second": 1193.1773720142435
+          },
+          "attempts": {
+            "count": 36000,
+            "rate_per_second": 1193.1773720142435
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 11177,
+            "rate_per_second": 370.44843019453333
+          },
+          "goodput_rps": 370.44843019453333,
+          "valid_200_ratio": 0.3104722222222222,
+          "statuses": {
+            "200": {
+              "count": 11177,
+              "rate_per_second": 370.44843019453333
+            },
+            "429": {
+              "count": 24823,
+              "rate_per_second": 822.7289418197101
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 20.487250603918763,
+            "med": 19,
+            "p(95)": 25,
+            "p(99)": 38,
+            "max": 291
+          },
+          "http_429_client_wall_ms": {
+            "avg": 0.14224710953551142,
+            "med": 0,
+            "p(95)": 1,
+            "p(99)": 1,
+            "max": 17
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 11177,
+              "rate_per_second": 370.44843019453333
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "FAIL",
+            "checks": {
+              "valid_200_ratio": false,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41742,
+          "same_model_pid": 41732,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        },
+        {
+          "name": "04-50rps",
+          "target_rps": 50,
+          "duration_seconds": 30,
+          "started_at": "2026-12-10T15:31:03.506068+09:00",
+          "finished_at": "2026-12-10T15:31:33.552565+09:00",
+          "started_attempts": {
+            "count": 1501,
+            "rate_per_second": 50.02219172383004
+          },
+          "attempts": {
+            "count": 1501,
+            "rate_per_second": 50.02219172383004
+          },
+          "incomplete_attempts": {
+            "count": 0,
+            "basis": "prediction_started.count - prediction_requests.count",
+            "scope": "started HTTP attempts not reaching the completed-request counter; distinct from native k6 interrupted iterations"
+          },
+          "valid_200": {
+            "count": 1501,
+            "rate_per_second": 50.02219172383004
+          },
+          "goodput_rps": 50.02219172383004,
+          "valid_200_ratio": 1.0,
+          "statuses": {
+            "200": {
+              "count": 1501,
+              "rate_per_second": 50.02219172383004
+            },
+            "429": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "503": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "504": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "other": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "http_200_client_wall_ms": {
+            "avg": 6.192538307794804,
+            "med": 6,
+            "p(95)": 8,
+            "p(99)": 9,
+            "max": 12
+          },
+          "http_429_client_wall_ms": {
+            "avg": null,
+            "med": null,
+            "p(95)": null,
+            "p(99)": null,
+            "max": null
+          },
+          "transport_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "unexpected_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "contract_errors": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "invalid_200": {
+            "count": 0,
+            "rate_per_second": 0
+          },
+          "cache": {
+            "hit": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "miss": {
+              "count": 0,
+              "rate_per_second": 0
+            },
+            "bypass": {
+              "count": 1501,
+              "rate_per_second": 50.02219172383004
+            },
+            "unknown": {
+              "count": 0,
+              "rate_per_second": 0
+            }
+          },
+          "dropped_iterations": {
+            "count": 0,
+            "rate_per_second": null,
+            "reported": false,
+            "basis": "not emitted in complete k6 summary; inferred zero, not an explicit zero sample"
+          },
+          "interrupted_iterations": {
+            "count": null,
+            "basis": "no explicit interrupted-iteration field supplied",
+            "status": "unknown"
+          },
+          "normal_criterion": {
+            "result": "PASS",
+            "checks": {
+              "valid_200_ratio": true,
+              "http_200_wall_p95": true,
+              "zero_dropped_iterations": true,
+              "zero_unexpected_errors": true,
+              "zero_incomplete_attempts": true,
+              "zero_invalid_200": true,
+              "zero_contract_errors": true
+            },
+            "scope": "exploratory response/latency/dropped/error/completion criteria; not whole-run integrity or production capacity"
+          },
+          "same_java_pid": 41742,
+          "same_model_pid": 41732,
+          "same_recorded_java_and_model_as_previous_phase": true,
+          "liveness_status": 200,
+          "readiness_status": 200
+        }
+      ]
+    }
+  ],
+  "exploration": {
+    "run_id": "20261210-151408-pilot-ff9531",
+    "purpose": "connection-pressure exploration, excluded from confirmation capacity results",
+    "preallocation": "min(256,max(16,RATE))",
+    "max_vus": 256,
+    "transport_errors_at_200_400_800_rps": [
+      144,
+      256,
+      256
+    ],
+    "database_count_each": 17802,
+    "warmup_plus_confirmed_200": 17778,
+    "committed_without_confirmed_200": 24,
+    "cause_interpretation": "connection pressure plausible; connection occupancy not directly measured"
+  },
+  "installation": {
+    "version": "v2.4.0",
+    "archive_sha256": "5715745adf4e5ebc92965b26b7785e54e685a370466448cb587b383330a24f20",
+    "binary_sha256": "4ba3769157ac5ef1fdb303fd9e11010458eb742da53d5a4d3d70e0ee709306ee",
+    "source": "https://github.com/grafana/k6/releases/tag/v2.4.0"
+  }
+}
