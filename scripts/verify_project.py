@@ -1,7 +1,6 @@
 """전체 테스트·실제 모델 통신·캐시 장애·파일 DB 보존을 한 명령으로 검증한다."""
 import argparse
 from collections import Counter
-from copy import deepcopy
 from datetime import datetime
 import fcntl
 import hashlib
@@ -19,6 +18,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 import local_stack
+from model_parity import check_model_parity
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "code/backend/artifacts"
@@ -107,35 +107,7 @@ def communicate_and_check_persistence():
         require(unicode_response.status_code == 200, "valid Unicode failed")
         saved_unicode = client.get("http://127.0.0.1:8080/predictions/" + unicode_response.headers["x-request-id"]).json()
         require(saved_unicode["request"] == unicode_sample, "valid Unicode changed in storage")
-        cases = []
-        for agent in ("Claude_Code", "Copilot", "OpenAI_Codex", "Cursor", "Devin", "Google_Jules"):
-            payload = deepcopy(sample)
-            payload["agent"] = agent
-            cases.append(("agent_" + agent, payload))
-        nullable = {"agent": "Copilot", "title": None, "body": None,
-                    "files": [{"filename": None, "additions": None, "deletions": None}]}
-        cases.append(("all_nullable_file_values", nullable))
-        fallback = deepcopy(sample)
-        fallback["files"] = fallback["commits"][0]["files"]
-        fallback["commits"] = []
-        cases.append(("empty_commits_files_fallback", fallback))
-        multiple = deepcopy(sample)
-        multiple["commits"].append(deepcopy(multiple["commits"][0]))
-        cases.append(("multiple_commits_repeated_files", multiple))
-        precedence = deepcopy(sample)
-        precedence["files"] = [{"filename": "ignored.md", "additions": 999, "deletions": 999}]
-        cases.append(("nonempty_commits_precedence", precedence))
-        parity = []
-        for name, payload in cases:
-            reference = client.post("http://127.0.0.1:8001/predict", json=payload)
-            preparation = client.post("http://127.0.0.1:8001/internal/prepare", json=payload)
-            actual = client.post("http://127.0.0.1:8080/predict", json=payload)
-            require(reference.status_code == preparation.status_code == actual.status_code == 200,
-                    name + " failed direct/prepare/Java HTTP")
-            require(reference.json()["merge_probability"] == actual.json()["merge_probability"], name + " model parity failed")
-            saved = client.get("http://127.0.0.1:8080/predictions/" + actual.headers["x-request-id"]).json()
-            require(saved["request"] == payload and saved["features"] == preparation.json()["features"], name + " saved values changed")
-            parity.append({"name": name, "probability": actual.json()["merge_probability"], "features_match": True})
+        parity = check_model_parity(client, "http://127.0.0.1:8001", "http://127.0.0.1:8080", sample)
         return {"persisted_request_after_restart": old_id, "direct_model_response": direct.json(),
                 "split_model_response": internal.json(), "requests": requests,
                 "real_model_calls": {"prepare": prepare_calls, "infer": infer_calls},

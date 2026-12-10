@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+
+project_dir=$(git rev-parse --show-toplevel)
+cd "$project_dir"
+if git diff --cached --quiet -- code/api code/backend scripts tests \
+    .githooks .codex/agents AGENTS.md run_python.sh run_api.sh run_stack.sh \
+    verify_project.sh compose.yaml pytest.ini; then
+    exit 0
+else
+    diff_status=$?
+    [ "$diff_status" -eq 1 ] || exit "$diff_status"
+fi
+
+if [ ! -x "$project_dir/.venv/bin/python" ]; then
+    echo 'API 계약 검사에 프로젝트 .venv가 필요합니다. code/backend/README.md의 환경 준비 절차를 확인하세요.' >&2
+    exit 1
+fi
+if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
+    JAVA_HOME=$(/usr/libexec/java_home -v 21)
+    export JAVA_HOME
+fi
+
+snapshot=$(mktemp -d "${TMPDIR:-/tmp}/aix-api-contract.XXXXXXXX")
+trap 'rm -rf "$snapshot"' EXIT
+trap 'exit 1' HUP INT TERM
+# checkout-index also honors the alternate index used by partial commits.
+git checkout-index --all --prefix="$snapshot/"
+ln -s "$project_dir/.venv" "$snapshot/.venv"
+cd "$snapshot"
+mkdir -p .runtime code/backend/artifacts
+export PYTHONDONTWRITEBYTECODE=1
+
+echo '스테이징된 Spring API를 빌드하고 R1 HTTP 계약을 검사합니다.'
+./code/backend/gradlew --quiet --no-daemon -p code/backend bootJar
+./run_python.sh scripts/verify_traffic.py --contract-only

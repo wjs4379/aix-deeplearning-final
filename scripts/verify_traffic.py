@@ -1,4 +1,5 @@
 """Isolated burst, request-budget, lost-response, SIGTERM and SIGKILL HTTP checks."""
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from datetime import datetime
@@ -17,12 +18,23 @@ import httpx
 
 from verify_failures import Children, FaultProxy, available_port, require
 from predict_resilient import predict as retry_prediction
+from model_parity import check_model_parity
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "code/backend/artifacts/traffic_verification.json"
 
 
-def main():
+CONTRACT_CASES = {
+    "baseline_and_durable_key_replay",
+    "direct_python_spring_model_parity",
+    "idempotency_key_payload_conflict",
+    "concurrent_retries_share_one_committed_prediction",
+    "lost_response_after_commit_and_SIGKILL_replays_without_model",
+}
+
+
+def main(contract_only=False):
+    report_path = REPORT.with_name("api_contract_verification.json") if contract_only else REPORT
     directory = ROOT / ".runtime" / ("traffic-audit-" + uuid.uuid4().hex[:10])
     directory.mkdir(parents=True)
     children = Children(directory)
@@ -47,6 +59,8 @@ def main():
     proxy = None
 
     def case(name, action):
+        if contract_only and name not in CONTRACT_CASES:
+            return
         record = {"name": name, "result": "RUNNING"}; report["cases"].append(record)
         start = time.monotonic()
         try:
@@ -93,6 +107,14 @@ def main():
         require(set(response.json()) == {"merge_probability", "model_version", "elapsed_ms"}, "public response changed")
         return response.headers["x-request-id"]
 
+    def verify_replay(first, replay):
+        require(success(replay) == success(first), "replay changed X-Request-ID")
+        for field, value in first.json().items():
+            actual = replay.json()[field]
+            require(actual == value, f"replay changed {field}: {value!r} -> {actual!r}")
+        require(replay.headers["x-cache"] == first.headers["x-cache"], "replay changed X-Cache")
+        # X-Processing-Time-Ms measures the current HTTP request.
+
     def history():
         response = client.get("/predictions?limit=100")
         require(response.status_code == 200, "history unavailable")
@@ -123,6 +145,12 @@ def main():
             require(success(second) == request_id, "idempotency did not replay ID")
             return {"status": 200, "probability": .9165, "request_id": request_id}
         case("baseline_and_durable_key_replay", baseline)
+
+        if contract_only:
+            def model_parity():
+                cases = check_model_parity(client, f"http://127.0.0.1:{model_port}", api, sample)
+                return {"inputs": len(cases), "matches": cases}
+            case("direct_python_spring_model_parity", model_parity)
 
         def burst():
             proxy.set_mode("hold_infer")
@@ -184,10 +212,18 @@ def main():
         case("incomplete_body_read_timeout_releases_slot", incomplete_body)
 
         def conflict():
-            changed = deepcopy(sample); changed["title"] += " changed"
-            response = post("baseline", changed)
-            require(response.status_code == 409 and response.json()["error"]["code"] == "idempotency_conflict", "conflicting key was reused")
-            return {"status": 409}
+            original = post("conflict-original")
+            success(original)
+            before = history()
+            proxy.set_mode("normal")
+            changed = deepcopy(sample)
+            changed["title"] += " changed"
+            response = post("conflict-original", changed)
+            require(response.status_code == 409 and response.json()["error"]["code"] == "idempotency_conflict",
+                    "conflicting key was reused")
+            verify_replay(original, post("conflict-original"))
+            require(history() == before and not proxy.calls, "conflict/replay changed history or called the model")
+            return {"status": 409, "original_replay_preserved": True, "additional_model_calls": 0}
         case("idempotency_key_payload_conflict", conflict)
 
         def lost_client_timeout():
@@ -314,7 +350,8 @@ def main():
                     raw = self.rfile.read(int(self.headers["Content-Length"]))
                     with httpx.Client(timeout=5, trust_env=False) as c:
                         r = c.post(api + "/predict", content=raw, headers={"Content-Type": "application/json", "Idempotency-Key": "lost-commit-reply"})
-                    captured["request_id"] = success(r)
+                    success(r)
+                    captured["response"] = r
                     child.kill(); child.wait(timeout=3)
                     self.close_connection = True
                     self.connection.shutdown(socket.SHUT_RDWR)
@@ -328,14 +365,27 @@ def main():
                 except httpx.TransportError: pass
             finally:
                 front.shutdown(); front.server_close()
-            require("request_id" in captured, "backend had not committed before reply loss")
+            require("response" in captured, "backend had not committed before reply loss")
+            original = captured["response"]
+            request_id = success(original)
             proxy.set_mode("internal_500"); start_java()
             replay = post("lost-commit-reply")
-            require(success(replay) == captured["request_id"], "committed lost response could not be replayed without model")
-            require(len(history()) == len(before) + 1 and proxy.calls == {}, "lost reply created duplicate work")
+            verify_replay(original, replay)
+            after = history()
+            require(after.keys() - before.keys() == {request_id} and len(after) == len(before) + 1,
+                    "lost reply changed the committed prediction history")
+            saved = after[request_id]
+            require(all(saved[field] == value for field, value in original.json().items()),
+                    "saved prediction differs from the original HTTP response")
+            require(saved["cache_status"] == original.headers["x-cache"] and not proxy.calls,
+                    "lost reply changed cache status or called the model")
             proxy.set_mode("normal")
-            return {"client": "reply lost", "killed_after_commit": True, "same_request_id": captured["request_id"], "model_calls_on_replay": 0}
+            return {"client": "reply lost", "killed_after_commit": True, "same_request_id": request_id,
+                    "original_body": original.json(), "replay_body": replay.json(), "same_cache_status": True,
+                    "additional_history_rows_on_replay": 0, "model_calls_on_replay": 0}
         case("lost_response_after_commit_and_SIGKILL_replays_without_model", committed_but_reply_lost)
+        if contract_only:
+            require({row["name"] for row in report["cases"]} == CONTRACT_CASES, "contract cases missing")
         report["result"] = "PASS"
     except Exception as ex:
         report.update(result="FAIL", error=str(ex))
@@ -345,11 +395,13 @@ def main():
         if proxy is not None: proxy.close()
         client.close()
         report["finished_at"] = datetime.now(ZoneInfo("Asia/Seoul")).isoformat()
-        REPORT.parent.mkdir(parents=True, exist_ok=True)
-        REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2))
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print(json.dumps({"result": report["result"], "cases": len(report["cases"]), "error": report.get("error")}), flush=True)
     return 0 if report["result"] == "PASS" else 1
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--contract-only", action="store_true", help="run the staged API contract checks")
+    raise SystemExit(main(parser.parse_args().contract_only))
