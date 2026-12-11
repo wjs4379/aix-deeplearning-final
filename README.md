@@ -29,6 +29,8 @@
 
 **왜 입력까지 저장했나?** 예측할 때 쓴 값 중 하나가 같은 저장소에 먼저 올라온 AI PR 수다. 과거 PR이 뒤늦게 등록되면 이 수가 달라질 수 있다. 그래서 예측 시점에 계산한 17개 값을 보관해, 이후에도 그때 모델이 어떤 입력을 받았는지 확인할 수 있게 했다.
 
+저장할 입력을 정한 과정과 재현 방법은 [저장 방식별 입력 복원 결과](code/backend/docs/HISTORY_STORAGE_EXPERIMENT.md)와 [조회 빈도에 따른 비용 비교](code/backend/docs/HISTORY_ACCESS_EXPERIMENT.md)에 정리했다.
+
 로컬 검증에서는 작성 에이전트 6종과 파일 입력 4종을 Python 모델과 Spring API에 각각 보냈다. 10종 모두 병합 확률과 모델 버전이 일치했다. 응답이 유실된 경우에는 처리 완료된 요청을 같은 `Idempotency-Key`와 본문으로 다시 보내 최초 결과를 받는지도 확인했다. [예측 API 구현과 검증 결과](code/backend/docs/BACKEND_REPORT.md) · [과부하와 응답 유실 시험](code/backend/docs/TRAFFIC_RESILIENCE.md)
 
 ## 폴더 구성
