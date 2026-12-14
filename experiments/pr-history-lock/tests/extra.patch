@@ -1,0 +1,27 @@
+--- a/main/java/com/aix/prmerge/LockLab.java
++++ b/main/java/com/aix/prmerge/LockLab.java
+@@ -21,7 +21,7 @@
+     public LockLab(JdbcTemplate db) {
+         this.db=db;
+     }
+-    public static boolean optimistic() { return "B".equals(System.getProperty("lab.mode")); }
++    public static boolean optimistic() { return "B".equals(System.getProperty("lab.mode")) || "C".equals(System.getProperty("lab.mode")); }
+     public static void compute() {
+         if (TransactionSynchronizationManager.isActualTransactionActive()) locked.increment();
+         else unlocked.increment();
+--- a/main/java/com/aix/prmerge/persistence/PredictionStore.java
++++ b/main/java/com/aix/prmerge/persistence/PredictionStore.java
+@@ -103,7 +103,12 @@
+         return transactions.execute(status -> {
+             RequestBudget.check();
+             lockRepository(normalizeRepository(identity.repoFullName()));
+-            if (version(identity) != previous.version()) return false;
++            if (version(identity) != previous.version()) {
++                // Follow-up C only. The repository may have changed without changing our features.
++                if (!"C".equals(System.getProperty("lab.mode"))) return false;
++                Prior current = resolvePrior(normalizeRepository(identity.repoFullName()), identity);
++                if (!current.equals(previous.prior())) return false;
++            }
+             save(log);
+             RequestBudget.enforceBeforeCommit();
+             return true;

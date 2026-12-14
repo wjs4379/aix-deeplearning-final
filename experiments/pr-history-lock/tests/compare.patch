@@ -1,0 +1,216 @@
+--- /dev/null
++++ b/main/java/com/aix/prmerge/LockLab.java
+@@ -0,0 +1,63 @@
++package com.aix.prmerge;
++
++import java.util.Map;
++import java.util.concurrent.atomic.LongAdder;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.transaction.*;
++import org.springframework.transaction.support.TransactionSynchronizationManager;
++import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
++import org.springframework.web.bind.annotation.*;
++
++// Only in the isolated loopback test build. No credentials, request data or DB URLs exposed.
++@RestController
++@ConditionalOnProperty(name="lab.enabled", havingValue="true")
++public class LockLab implements TransactionExecutionListener {
++    private static final LongAdder time = new LongAdder(), txs = new LongAdder(), locked = new LongAdder(),
++            unlocked = new LongAdder(), failures = new LongAdder(), lock50200 = new LongAdder();
++    public static final LongAdder conflicts = new LongAdder();
++    private final ThreadLocal<Long> begin = new ThreadLocal<>();
++    private final JdbcTemplate db;
++
++    public LockLab(JdbcTemplate db) {
++        this.db=db;
++    }
++    public static boolean optimistic() { return "B".equals(System.getProperty("lab.mode")); }
++    public static void compute() {
++        if (TransactionSynchronizationManager.isActualTransactionActive()) locked.increment();
++        else unlocked.increment();
++    }
++    public static void lockFailure(Throwable e) {
++        failures.increment();
++        for (Throwable t=e; t!=null; t=t.getCause()) {
++            if (t instanceof java.sql.SQLException sql && sql.getErrorCode()==50200) {
++                lock50200.increment();
++                return;
++            }
++        }
++    }
++    @Override public void afterBegin(TransactionExecution tx, Throwable ex) {
++        if (ex==null) begin.set(System.nanoTime());
++    }
++    private void stop() {
++        Long start=begin.get();
++        if (start!=null) {
++            time.add(System.nanoTime()-start);
++            txs.increment();
++            begin.remove();
++        }
++    }
++    @Override public void afterCommit(TransactionExecution tx, Throwable ex) {stop();}
++    @Override public void afterRollback(TransactionExecution tx, Throwable ex) {stop();}
++    @GetMapping("/lab-sample")
++    public Map<String,Object> sample() {
++        return Map.ofEntries(
++            Map.entry("timeoutMs",db.queryForObject("CALL LOCK_TIMEOUT()",Integer.class)),
++            Map.entry("mode",System.getProperty("lab.mode")),
++            Map.entry("txNs",time.sum()),Map.entry("txs",txs.sum()),
++            Map.entry("inside",locked.sum()),Map.entry("outside",unlocked.sum()),
++            Map.entry("lockFailures",failures.sum()),Map.entry("lockTimeout",lock50200.sum()),
++            Map.entry("conflicts",conflicts.sum()),
++            Map.entry("logs",db.queryForObject("SELECT COUNT(*) FROM prediction_log",Long.class)),
++            Map.entry("obs",db.queryForObject("SELECT COUNT(*) FROM observed_prs",Long.class)));
++    }
++}
+--- a/main/java/com/aix/prmerge/persistence/PredictionStore.java
++++ b/main/java/com/aix/prmerge/persistence/PredictionStore.java
+@@ -84,6 +84,32 @@
+         });
+     }
+
++    public record Snapshot(Prior prior, long version) {}
++
++    // Read count and revision under the same short repository lock.
++    public Snapshot snapshot(Identity identity) {
++        return inTransaction(identity, prior -> new Snapshot(prior, version(identity)));
++    }
++
++    private long version(Identity identity) {
++        String repo = normalizeRepository(identity.repoFullName());
++        if (repo == null || identity.prNumber() == null || identity.explicitPrior() != null) return -1;
++        return jdbc.queryForObject("SELECT history_version FROM repo_locks WHERE repo_full_name=?",
++                Long.class, repo);
++    }
++
++    // No time-of-check vs time-of-use gap. save() joins this transaction.
++    public boolean saveIfCurrent(Identity identity, Snapshot previous, LogEntry log) {
++        return transactions.execute(status -> {
++            RequestBudget.check();
++            lockRepository(normalizeRepository(identity.repoFullName()));
++            if (version(identity) != previous.version()) return false;
++            save(log);
++            RequestBudget.enforceBeforeCommit();
++            return true;
++        });
++    }
++
+     /** Joins inTransaction; also keeps both writes atomic if called independently. */
+     public void save(LogEntry log) {
+         Objects.requireNonNull(log, "log");
+@@ -96,6 +122,14 @@
+                     log.requestJson(), log.featuresJson(), log.repoPriorPrs(), log.priorSource(), log.priorBasis(),
+                     log.probability(), log.modelVersion(), log.elapsedMs(), log.processingMs(), log.cacheStatus(), log.cacheKey());
+             if (repo != null && log.prNumber() != null) {
++                // Repeated PRs must not advance the revision. Supplying a previously
++                // unknown creation time CAN change a timestamp-filtered prior.
++                boolean changesHistory = false;
++                if (com.aix.prmerge.LockLab.optimistic()) {
++                    var found = jdbc.query("SELECT created_at FROM observed_prs WHERE repo_full_name=? AND pr_number=?",
++                            (rs,n) -> rs.getObject(1) != null, repo, log.prNumber());
++                    changesHistory = found.isEmpty() || (!found.getFirst() && log.createdAt() != null);
++                }
+                 int updated = jdbc.update("""
+                         UPDATE observed_prs SET created_at=COALESCE(created_at, ?)
+                         WHERE repo_full_name=? AND pr_number=?
+@@ -105,6 +139,10 @@
+                             INSERT INTO observed_prs (repo_full_name, pr_number, created_at, first_seen_at)
+                             VALUES (?, ?, ?, ?)
+                             """, repo, log.prNumber(), offset(log.createdAt()), offset(log.requestedAt()));
++                }
++                if (changesHistory) {
++                    int changed = jdbc.update("UPDATE repo_locks SET history_version=history_version+1 WHERE repo_full_name=?",repo);
++                    if (changed != 1) throw new IllegalStateException("missing repository lock");
+                 }
+             }
+             RequestBudget.enforceBeforeCommit();
+@@ -167,6 +205,7 @@
+             jdbc.queryForObject("SELECT repo_full_name FROM repo_locks WHERE repo_full_name=? FOR UPDATE", String.class, repo);
+             RequestBudget.check();
+         } catch (RuntimeException exception) {
++            com.aix.prmerge.LockLab.lockFailure(exception);
+             RequestBudget.check();
+             throw exception;
+         } finally {
+--- a/main/java/com/aix/prmerge/service/PredictionService.java
++++ b/main/java/com/aix/prmerge/service/PredictionService.java
+@@ -50,7 +50,8 @@
+         RequestBudget.check();
+         PredictionOutcome result;
+         if (key == null) {
+-            result = predictOnce(request, start);
++            result = com.aix.prmerge.LockLab.optimistic()
++                    ? optimistic(request, start) : predictOnce(request, start);
+         } else {
+             if (idempotency == null) {
+                 throw new IllegalStateException("Keyed predictions require an IdempotencyCoordinator");
+@@ -67,7 +68,33 @@
+         Instant requestedAt = Instant.now();
+         PredictionStore.Identity identity = new PredictionStore.Identity(
+                 request.repoFullName(), request.prNumber(), request.createdAt(), request.explicitPrior());
+-        PredictionOutcome partial = store.inTransaction(identity, prior -> {
++        return store.inTransaction(identity, prior -> {
++            Candidate c = compute(request, start, requestedAt, prior);
++            store.save(c.log());
++            RequestBudget.enforceBeforeCommit();
++            return c.outcome();
++        });
++    }
++
++    // Only unkeyed requests. A keyed prediction retains its original outer transaction.
++    private PredictionOutcome optimistic(ValidatedRequest request, long start) {
++        Instant requestedAt = Instant.now();
++        PredictionStore.Identity identity = new PredictionStore.Identity(
++                request.repoFullName(), request.prNumber(), request.createdAt(), request.explicitPrior());
++        // Eight is a bounded experimental cap for bursts of at most eight, not a production recommendation.
++        for (int attempt=0; attempt<8; attempt++) {
++            RequestBudget.check();
++            var snapshot = store.snapshot(identity);
++            Candidate c = compute(request,start,requestedAt,snapshot.prior());
++            if (store.saveIfCurrent(identity,snapshot,c.log())) return c.outcome();
++            com.aix.prmerge.LockLab.conflicts.increment();
++        }
++        throw new ApiException(503,"history_conflict","History changed too often");
++    }
++
++    private record Candidate(PredictionStore.LogEntry log, PredictionOutcome outcome) {}
++    private Candidate compute(ValidatedRequest request, long start, Instant requestedAt, PredictionStore.Prior prior) {
++            com.aix.prmerge.LockLab.compute();
+             RequestBudget.check();
+             ObjectNode effective = ((ObjectNode) request.raw()).deepCopy();
+             effective.put("repo_prior_prs", prior.value());
+@@ -99,18 +126,16 @@
+                 double elapsedMs = Math.round((prepared.featureElapsedMs() + inferenceMs) * 1000d) / 1000d;
+                 String requestId = UUID.randomUUID().toString();
+                 double processingMs = elapsed(start);
+-                store.save(new PredictionStore.LogEntry(requestId, requestedAt,
++                var log = new PredictionStore.LogEntry(requestId, requestedAt,
+                         request.repoFullName(), request.prNumber(), request.createdAt(),
+                         mapper.writeValueAsString(request.raw()), mapper.writeValueAsString(prepared.features()),
+                         prior.value(), prior.source(), prior.basis(), probability,
+-                        prepared.modelVersion(), elapsedMs, processingMs, cached.status(), prepared.cacheKey()));
+-                RequestBudget.enforceBeforeCommit();
+-                return new PredictionOutcome(probability, prepared.modelVersion(), elapsedMs,
+-                        requestId, cached.status(), processingMs);
++                        prepared.modelVersion(), elapsedMs, processingMs, cached.status(), prepared.cacheKey());
++                return new Candidate(log, new PredictionOutcome(probability, prepared.modelVersion(), elapsedMs,
++                        requestId, cached.status(), processingMs));
+             }
+             throw new ApiException(500, "model_error", "모델 버전을 확인하세요");
+-        });
+-        return partial;
++
+     }
+
+     private static double elapsed(long start) {
+--- a/main/resources/schema.sql
++++ b/main/resources/schema.sql
+@@ -1,5 +1,6 @@
+ CREATE TABLE IF NOT EXISTS repo_locks (
+-    repo_full_name VARCHAR(1024) PRIMARY KEY
++    repo_full_name VARCHAR(1024) PRIMARY KEY,
++    history_version BIGINT NOT NULL DEFAULT 0
+ );
+
+ CREATE TABLE IF NOT EXISTS observed_prs (
