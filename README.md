@@ -4,6 +4,7 @@
 
 코드 충돌이 없는 PR도 리뷰를 거치면서 반려될 수 있다. **AI가 올린 PR 중 병합 가능성이 낮은 변경을 미리 찾아, 리뷰어가 먼저 살펴볼 후보로 제시할 수 있을까?** 팀은 과거 PR의 실제 병합 여부를 기준으로 네 가지 코드 표현을 비교하고, 그중 성능과 처리 비용의 균형이 좋았던 R1 모델을 로컬 예측 API로 연결했다. 검증은 팀의 로컬 환경에서 진행했다.
 
+- **[백엔드 실험 · 추론 중 DB 잠금을 풀면 빨라질까?](experiments/pr-history-lock/)** [검증 코드](experiments/pr-history-lock/tests/compare.py) / [측정값 48행](experiments/pr-history-lock/evidence/bursts.csv)
 - [팀 실험 보고서 · 데이터, 모델 비교, 오분류 사례](index.md)
 - [팀 발표 영상](https://youtu.be/RdlDws-dOW4) (9분 28초)
 - **데이터** [AIDev-7.6M](https://huggingface.co/datasets/hao-li/AIDev-7.6M) 중 별 100개 넘는 저장소의 PR 361,296개(AIDev-pop, CC BY 4.0)
@@ -32,6 +33,15 @@
 저장할 입력을 정한 과정과 재현 방법은 [저장 방식별 입력 복원 결과](code/backend/docs/HISTORY_STORAGE_EXPERIMENT.md)와 [조회 빈도에 따른 비용 비교](code/backend/docs/HISTORY_ACCESS_EXPERIMENT.md)에 정리했다.
 
 로컬 검증에서는 작성 에이전트 6종과 파일 입력 4종을 Python 모델과 Spring API에 각각 보냈다. 10종 모두 병합 확률과 모델 버전이 일치했다. 응답이 유실된 경우에는 처리 완료된 요청을 같은 `Idempotency-Key`와 본문으로 다시 보내 최초 결과를 받는지도 확인했다. [예측 API 구현과 검증 결과](code/backend/docs/BACKEND_REPORT.md) · [과부하와 응답 유실 시험](code/backend/docs/TRAFFIC_RESILIENCE.md)
+
+## 백엔드 실험에서 확인한 동시 요청의 비용
+
+뒤 요청이 먼저 저장되면서 앞선 요청의 이전 PR 수가 0건에서 1건으로 바뀌자 같은 PR의 병합 확률도 84.69%에서 86.57%로 달라졌다. 다른 입력 16개는 같았다. 먼저 저장한 예측을 다음 집계에 반영하면서 추론 중 잠금을 풀 수 있을지 로컬에서 비교했다.
+
+- 첫 요청의 추론에 1.25초를 더하자 뒤 요청은 기존 방식에서 6회 모두 잠금 대기 시간 초과로 실패했다. 이력 버전을 재검사하는 방식에서는 6회 모두 성공했다.
+- 같은 저장소에 8건을 동시에 보내자 버전 재검사로 추론이 8회에서 36회로 늘어 마지막 응답은 140ms 늦어졌다. 생성 시각이 같은 PR 4건에서는 실제 집계값까지 확인해 추론을 10회에서 4회로 줄였다.
+
+기존 API는 저장소별 행 잠금을 유지한다. 비교 구현은 임시 복사본에서만 동작한다. [조건별 결과와 재현 절차](experiments/pr-history-lock/README.md)에서 설계 판단과 검증 범위를 확인할 수 있다.
 
 ## 폴더 구성
 
